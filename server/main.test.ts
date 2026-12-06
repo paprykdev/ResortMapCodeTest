@@ -7,11 +7,18 @@ const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 let server: ReturnType<typeof spawn> | undefined;
 
 afterEach(() => {
-  server?.kill();
+  // run.sh starts npm, which starts node: stop the whole process group.
+  if (server?.pid && server.exitCode === null) process.kill(-server.pid);
 });
 
+/** Starts ./run.sh from the project root and waits for the server's URL. */
 async function start(args: string[]): Promise<string> {
-  server = spawn(process.execPath, [here("./main.ts"), ...args]);
+  server = spawn(here("../run.sh"), args, { cwd: here(".."), detached: true });
+  const failedToStart = once(server, "error").then(([error]) => Promise.reject(error));
+  return Promise.race([waitForUrl(server), failedToStart]);
+}
+
+async function waitForUrl(server: ReturnType<typeof spawn>): Promise<string> {
   let output = "";
   for await (const chunk of server.stdout!) {
     output += chunk;
@@ -38,5 +45,8 @@ describe("launch command", () => {
       body: JSON.stringify({ cabanaId: "0-1", room: "901", guestName: "Test Guest" }),
     });
     expect(booking.status).toBe(201);
-  });
+
+    const page = await (await fetch(url)).text();
+    expect(page).toContain("<title>Resort Map</title>");
+  }, 30_000);
 });

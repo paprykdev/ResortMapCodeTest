@@ -17,8 +17,10 @@ function sendError(res: Response, code: keyof typeof errors) {
 
 const isFilled = (value: unknown): value is string => typeof value === "string" && value.trim() !== "";
 
-export function createApp({ map, guests }: { map: string[]; guests: Guest[] }) {
+/** `webDir`, when given, is the built frontend (dist/), served at / next to the API. */
+export function createApp({ map, guests, webDir }: { map: string[]; guests: Guest[]; webDir?: string }) {
   const app = express();
+  if (webDir) app.use(express.static(webDir));
   const bookedCabanas = new Set<string>();
   const guestsWithCabana = new Set<Guest>();
   const cabanaCells = map.flatMap((line, row) =>
