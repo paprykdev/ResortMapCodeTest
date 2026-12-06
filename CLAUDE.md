@@ -5,7 +5,7 @@ The task spec is [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) (the original task
 ## Layout
 
 - Root holds only what must be there: `README.md`, `CLAUDE.md`, `.gitignore`, the default inputs `map.ascii` and `bookings.json` (read from the working directory), `assets/`, and the source code and entrypoint once they exist.
-- Every other document goes in `docs/`: `INSTRUCTIONS.md` (task), `TEST.md` (test plan), `AI.md` (AI workflow log), `screenshot.png`. Put new docs there too, and update links when moving a file.
+- Every other document goes in `docs/`: `INSTRUCTIONS.md` (task), `TEST.md` (test plan), `API.md` (API contract: endpoints, request and response shapes, error codes; the code follows it), `AI.md` (AI workflow log), `screenshot.png`. Put new docs there too, and update links when moving a file.
 
 ## Testing
 

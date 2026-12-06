@@ -48,12 +48,24 @@ Booking rules:
 
 ## API
 
-<!-- TODO: list the endpoints once built, e.g.
+<!-- TODO: endpoints are agreed but not built yet; confirm once implemented. -->
+
 | Method | Path | Purpose |
 |---|---|---|
-| GET | /api/map | Map grid and cabana availability |
-| POST | /api/bookings | Book a cabana |
--->
+| GET | `/api/map` | Map grid (`rows` of `W p # c .`) and the list of cabanas, each with an `available` flag |
+| POST | `/api/bookings` | Book a cabana with `{ cabanaId, room, guestName }`. Returns 201 |
+
+Errors come back as `{ "error": { "code", "message" } }`, where `message` is short enough to show to the guest:
+
+| Status | Code | Meaning |
+|---|---|---|
+| 400 | `VALIDATION_ERROR` | Missing or blank field, or the body isn't valid JSON |
+| 404 | `CABANA_NOT_FOUND` | No cabana with that ID |
+| 409 | `CABANA_UNAVAILABLE` | The cabana is already booked |
+| 422 | `GUEST_NOT_FOUND` | The room and name don't match a guest |
+| 409 | `GUEST_ALREADY_BOOKED` | This guest already has a cabana |
+
+Full contract with examples: [docs/API.md](docs/API.md).
 
 ## Tests
 
