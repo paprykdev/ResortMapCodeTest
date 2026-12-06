@@ -61,3 +61,36 @@ Each entry covers one stage: the prompts I typed (word for word), what the agent
 - CLAUDE.md got a "Layout" section: only required files at the root, all other docs in `docs/`.
 
 **Steps:** 2 prompts, about 8 agent steps. No code written yet.
+
+### 4. API contract
+
+**Prompts (2):**
+
+1. > Propose API contract (endpoints, req/res, error codes). Don't implement anything yet.
+2. > Yes, record it
+
+**What happened:**
+
+- The agent read `docs/INSTRUCTIONS.md`, `docs/TEST.md`, the README, `map.ascii`, `bookings.json` and the `assets/` list, then proposed two endpoints: `GET /api/map` and `POST /api/bookings`.
+- Decisions: the map comes back as raw ASCII `rows` plus a `cabanas` list (IDs are `"<row>-<col>"`, each with an `available` flag); who booked a cabana stays private; the frontend works out how path tiles look; all errors share one `{ error: { code, message } }` shape.
+- Error codes: 400 `VALIDATION_ERROR`, 404 `CABANA_NOT_FOUND`, 409 `CABANA_UNAVAILABLE`, 422 `GUEST_NOT_FOUND` (422 rather than 401/403, since there is no login), 409 `GUEST_ALREADY_BOOKED`. Cabana availability is checked before the guest, so a cabana someone else just booked always shows "not available".
+- The contract went into [docs/API.md](API.md). The README's API section now summarizes it, and CLAUDE.md lists the new doc.
+
+**Steps:** 2 prompts, about 9 agent steps. No code written yet.
+
+### 5. Choosing the stack
+
+**Prompts (2):**
+
+1. > Pick the stack and don't implement anything yet
+2. > Yes, record it
+
+**What happened:**
+
+- The agent read `docs/INSTRUCTIONS.md`, `docs/API.md`, `docs/TEST.md`, the README, the input files and the `assets/` list, then recommended TypeScript on Node.js 24 LTS: Express 5 for the API, React 19 + Vite for the map, and Vitest (with Supertest and React Testing Library) for all tests.
+- Decisions: one Express process serves both `/api/*` and the built frontend, so there is no CORS and only one URL; one `package.json` at the root, with `server/` and `web/`; CLI options parsed with Node's built-in `util.parseArgs`; the server's TypeScript runs directly on Node with no build step.
+- The entrypoint will be `./run.sh --map <path> --bookings <path>`, a thin wrapper around `npm start -- …`, because reviewers easily forget npm's `--`.
+- Rejected: a .NET backend (two toolchains for no gain), Next.js (hides the plain REST API), vanilla TypeScript (manual DOM updates after a booking, weaker UI tests).
+- The stack went into a new "Stack" section in CLAUDE.md. The README's Requirements and Libraries sections are filled in; its run and test commands stay `TODO` until they exist.
+
+**Steps:** 2 prompts, about 8 agent steps. No code written yet.
