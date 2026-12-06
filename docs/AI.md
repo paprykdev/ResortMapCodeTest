@@ -5,6 +5,7 @@
 - **Agent:** Claude Code, in the Claude desktop app (Code tab).
 - **Model:** Claude Opus 5.5 (`claude-opus-5-5`).
 - **Project context:** [CLAUDE.md](../CLAUDE.md) is loaded into every session. It points to the test plan in [docs/TEST.md](TEST.md), records rules decided along the way, and asks the agent to update this file after every feature.
+- **Browser check:** the Claude desktop app's built-in browser pane, started from `.claude/launch.json`, to try the running app.
 - **Skills:** `/tdd`, a personal Claude Code skill for test-first work: tests at agreed seams only, red before green, one behavior per cycle.
 - **Approach:** plan first, code later. The agent first turns the task README (now `INSTRUCTIONS.md`) into a list of behaviors to test, I settle the open questions, and only then does implementation start.
 
@@ -152,3 +153,61 @@ Each entry covers one stage: the prompts I typed (word for word), what the agent
 **Decided:** a bad input file stops the server with Node's default output (the message plus a stack trace). No extra error handling in `server/main.ts`.
 
 **Steps:** 3 prompts, about 22 agent steps.
+
+### 8. Frontend, test first (F1–F14)
+
+**Prompts (2):**
+
+1. > /tdd Frontend: user-centric testing (Testing Library): click on the cabin, form, confirmation, error, map after booking. Test first (red), then component. One behavior at a time.
+2. My answers to the agent's two questions: seam "`<App/>` + stubbed fetch", and fake the API with `vi.stubGlobal` on `fetch`.
+
+**What happened:**
+
+- Before any test, the agent proposed seams. I picked one: render the whole `<App/>` with only `fetch` faked, and act as a guest. A separate pure-function seam for path tiles and per-component tests were offered and not chosen, so F13 is also tested through the rendered map.
+- Setup: React 19, Vite 8, `@vitejs/plugin-react`, React Testing Library, user-event, jest-dom and jsdom. One `vite.config.ts` at the root sets `root: "web"`, builds to `dist/`, and tells Vitest to collect tests from the whole project, so `npm test` still runs server and UI tests together.
+- The fake API in `web/App.test.tsx` answers like docs/API.md: it keeps booked cabanas, can reject with a given error code, and has a `bookedElsewhere` option for a cabana someone else books while the form is open (F12).
+- Red → green, one behavior at a time: F1+F3 (grid from the API, in order), F2 (tile images), F4 (booked style), F13 (path tiles), F5 (form opens), F6 (booked cabana says "not available"), F7 (other tiles do nothing), F8 (booking request), F9 (confirmation, form closes), F10 (map updates), F11 (wrong guest error in the form), F12 (cabana taken meanwhile), F14 (guest already has a cabana).
+- F7 and F14 passed on the first run. For each, the agent broke the code briefly to show the test going red, then restored it: a click handler on non-cabana cells breaks F7, and treating every 409 as "cabana taken" breaks F14.
+- Decisions:
+  - **Accessible map:** a `table` of `row`s and `cell`s. Each cabana is a button named "Cabana <id>, available/booked", and booked ones get a `booked` class (greyed out with a red cross).
+  - **Messages:** confirmations and "not available" go in a `status` region. API errors go in an `alert` inside the form, and the form stays open.
+  - **Refetch the map** after a booking and after `CABANA_UNAVAILABLE`, as docs/API.md says.
+  - **Path tiles:** from the assets, unrotated: end connects down, straight up+down, corner up+right, split up+down+right. Each tile tries every image at 0/90/180/270° until the connections match its neighboring `#` cells (`web/pathTile.ts`).
+  - **Confirmation name:** it uses the name from the API's response, so it is spelled as in bookings.json.
+- Not test-driven (wiring and looks only): `web/index.html`, `web/main.tsx`, `web/styles.css`. The form is keyed by cabana, so switching cabanas clears the fields.
+- Result: 58 passing tests (43 server, 15 UI), a clean `tsc`, and `npx vite build` produces `dist/`.
+
+**Open after this stage:**
+
+- Express doesn't serve `dist/` yet, and there is no `npm start` or `./run.sh`, so the app can't be opened in a browser yet. B6 still starts `server/main.ts`. (Done in stage 9.)
+- No screenshot yet.
+
+**Steps:** 2 prompts, about 40 agent steps.
+
+### 9. Single entrypoint: `./run.sh`
+
+**Prompts (2):**
+
+1. > Yes, do it here
+
+   (My answer to the agent's question at the end of stage 8: should Express serve the UI, and should `npm start` and `./run.sh` come next?)
+2. > record it
+
+**What happened:**
+
+- Serving the UI was a new behavior, so the agent added **B27** to [docs/TEST.md](TEST.md): the same process serves the built frontend at `/`, next to `/api/*`.
+- Test first, at the agreed Supertest seam: B27 failed with a 404, then passed once `createApp` took an optional `webDir` and served it with `express.static`. The test uses a small fixture page in `server/fixtures/web/`.
+- B6 now launches `./run.sh` instead of `server/main.ts`, and it also checks that `/` returns the real page. The first red run hung until the timeout when the script was missing. The agent made the test fail as soon as the spawn errors, saw a fast red, then added the script and went green. The test stops the whole process group, because `run.sh` starts npm, which starts node.
+- Added: `run.sh` (installs dependencies if `node_modules/` is missing, then runs `npm start -- "$@"`), and the npm scripts `start` (`vite build && node server/main.ts`) and `build`. `server/main.ts` serves `dist/`.
+- Decision: `run.sh` doesn't change directory, so relative `--map` and `--bookings` paths and the defaults resolve against the folder you run it from, as the task says. It is meant to run from the project root.
+- Checked in the Claude desktop app's browser pane, through a new `.claude/launch.json`. The map draws with joined-up paths. Room 101 with "Bob Jones" shows "No guest with that room number and name." in the form. Room 101 with "alice smith" confirms "Cabana 11-3 is booked for Alice Smith.", and the cabana turns grey with a red cross. Clicking it again says it is not available.
+- With the build done, the agent wrote the README's design-decisions paragraph, which had been left as a `TODO`. It covers the small API, drawing and path tiles in the UI, refetching the map after every booking attempt, one process for the API and the UI, and what was skipped on purpose: database, login, cancelling or listing bookings, live updates from other guests, router and state library.
+- Result: 59 passing tests and a clean `tsc`. The README's Run section now has the real commands, and the only `TODO` left in it is the screenshot.
+- After "record it", the agent added that prompt and the design paragraph to this entry.
+
+**Open after this stage:**
+
+- No `docs/screenshot.png` yet. It should be taken from a full-size browser window, because the desktop app's browser pane is too narrow to show the map and the booking panel side by side.
+- Nothing committed yet: stages 8 and 9 are uncommitted on `feat/frontend`.
+
+**Steps:** 2 prompts, about 30 agent steps.

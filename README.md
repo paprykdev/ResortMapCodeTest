@@ -14,16 +14,18 @@ The original task description is in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md)
 
 ## Run
 
-One command starts both the backend and the frontend:
+From the project root, one command starts the backend and the frontend together:
 
 ```bash
-# TODO: single command, e.g. ./run.sh
+./run.sh
 ```
+
+It installs dependencies on the first run, builds the frontend into `dist/`, then starts one server for the UI and the API. Open <http://localhost:3000>.
 
 Use other map or bookings files:
 
 ```bash
-# TODO: e.g. ./run.sh --map ./map.ascii --bookings ./bookings.json
+./run.sh --map ./map.ascii --bookings ./bookings.json
 ```
 
 | Option | Default | Meaning |
@@ -34,13 +36,7 @@ Use other map or bookings files:
 
 Both files are checked at startup. A map character other than `W p # c .`, or a `bookings.json` that isn't a list of `{ "room": string, "guestName": string }`, stops the server with a message naming the file and the problem, for example `map.ascii: unknown map character "X" at row 2, column 3`.
 
-Until the frontend and `./run.sh` exist, the backend alone starts with:
-
-```bash
-node server/main.ts --map ./map.ascii --bookings ./bookings.json
-```
-
-Then open <!-- TODO: frontend URL --> in a browser.
+`./run.sh` is a thin wrapper around `npm start`, which needs `--` before the options: `npm start -- --map ./map.ascii`.
 
 ## Use
 
@@ -80,29 +76,33 @@ Full contract with examples: [docs/API.md](docs/API.md).
 npm test
 ```
 
-This runs every test with Vitest. So far that is the backend: `server/inputs.test.ts` (CLI options and input files), `server/app.test.ts` (the API through Supertest) and `server/main.test.ts` (starts the real server with `--map` and `--bookings`). Frontend tests will join the same command.
+This runs every test with Vitest:
+
+- **Backend:** `server/inputs.test.ts` (CLI options and input files), `server/app.test.ts` (the API and the served UI through Supertest) and `server/main.test.ts` (starts `./run.sh` with `--map` and `--bookings`, then calls the API and loads the page).
+- **Frontend:** `web/App.test.tsx` renders the whole app in jsdom with only `fetch` faked, then acts like a guest: clicks a cabana, types a room and name, submits, and reads the confirmation, the error or the updated map. The fake answers like [docs/API.md](docs/API.md), including a cabana someone else books while the form is open.
 
 Every test traces to a behavior in [docs/TEST.md](docs/TEST.md), and each behavior traces to one sentence in the task description.
 
 ## Design decisions and trade-offs
 
-<!-- TODO: one short paragraph once the build is done: why the API and UI are shaped as they are, and what was kept simple or skipped. Decided so far: -->
+The API stays small: one call returns the raw ASCII map plus each cabana's availability, and one call books a cabana. The UI does all the drawing, including how path tiles join up, and fetches the map again after every booking attempt, so the server stays the one source of truth. Every error carries a code the UI can act on and a message it shows as is. One Node process serves both the API and the built UI, so there is one command, one port and no CORS. Kept simple or skipped on purpose: no database, no login, no cancelling or listing bookings, no live updates from other guests (a cabana someone else just booked shows up when you try it), and no router or state library.
 
 - **Plain in-memory state.** No database: bookings live in server memory, as the task allows.
 - **No auth.** Room number plus guest name is the only check, as the task allows.
 - **One booking per guest.** Keeps the rules simple and stops one guest from taking every cabana.
 - **Forgiving name matching.** Case and surrounding spaces are ignored, so "alice smith" books for Alice Smith.
+- **The map response is the one source of truth.** After a booking, or after "already booked", the UI fetches `GET /api/map` again instead of patching its own copy.
+- **Path tiles are worked out in the UI.** The API sends the raw map; the UI picks each path tile's image and rotation from its neighboring paths.
+- **An accessible map.** The map is a grid of cells and each cabana is a button named like "Cabana 11-3, available", so it works with a keyboard and a screen reader, and the tests find things the way a guest does.
 
 ## Libraries
 
-<!-- TODO: React, Vite and React Testing Library are chosen but not installed yet. -->
-
 - **TypeScript.** One language for the server and the UI, which share the API types.
 - **Express 5** (5.3). Small and widely known; two endpoints need nothing more. It also serves the built frontend, so one process and one port run the whole app.
-- **React 19 + Vite.** The map is re-drawn from the API response after each booking; React keeps that simple, and Vite builds it with almost no config.
+- **React 19 + Vite** (React 19.3, Vite 8.4). The map is re-drawn from the API response after each booking; React keeps that simple, and Vite builds it with almost no config.
 - **Vitest** (5.1). One test runner for backend and frontend.
 - **Supertest** (7.3). Calls the Express app in tests without opening a real port.
-- **React Testing Library + jsdom.** Tests the UI the way a guest uses it: click a cabana, fill in the form, read the message.
+- **React Testing Library + user-event + jest-dom, on jsdom.** Tests the UI the way a guest uses it: click a cabana, fill in the form, read the message.
 
 CLI options are parsed with Node's built-in `util.parseArgs`, so no extra library is needed.
 
