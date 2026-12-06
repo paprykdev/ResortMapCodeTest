@@ -11,11 +11,11 @@
 
 ## Log
 
-Each entry covers one stage: the prompts I typed (word for word), what the agent did, and how many prompts and agent steps (tool calls) it took.
+Each entry covers one stage: the main prompts I typed (word for word; short steering messages such as "record it" are left out but counted), what the agent did, and how many prompts and agent steps (tool calls) it took.
 
 ### 1. Test plan from the README
 
-**Prompts (4):**
+**Main prompts:**
 
 1. > Based on README.md list the behaviors to be tested (backend and frontend), with each one referencing to one sentence from README. Don't write any code yet.
 2. > yes ignore cases, this supposed to be simple app, so one booking per guest, yes
@@ -33,11 +33,10 @@ Each entry covers one stage: the prompts I typed (word for word), what the agent
 
 ### 2. Repository setup and README
 
-**Prompts (3):**
+**Main prompts:**
 
-1. > i'll init it on my own
-2. > make .gitignore
-3. > move README.md into INSTRUCIONS.md and create README according to INSTRUCTIONS
+1. > make .gitignore
+2. > move README.md into INSTRUCIONS.md and create README according to INSTRUCTIONS
 
 **What happened:**
 
@@ -50,10 +49,9 @@ Each entry covers one stage: the prompts I typed (word for word), what the agent
 
 ### 3. Tidy up the file layout
 
-**Prompts (2):**
+**Main prompts:**
 
 1. > let's keep it organized what we can move goes to DOCS and rename references
-2. > in readme u didn't changed path
 
 **What happened:**
 
@@ -66,10 +64,9 @@ Each entry covers one stage: the prompts I typed (word for word), what the agent
 
 ### 4. API contract
 
-**Prompts (2):**
+**Main prompts:**
 
 1. > Propose API contract (endpoints, req/res, error codes). Don't implement anything yet.
-2. > Yes, record it
 
 **What happened:**
 
@@ -82,10 +79,9 @@ Each entry covers one stage: the prompts I typed (word for word), what the agent
 
 ### 5. Choosing the stack
 
-**Prompts (2):**
+**Main prompts:**
 
 1. > Pick the stack and don't implement anything yet
-2. > Yes, record it
 
 **What happened:**
 
@@ -99,11 +95,10 @@ Each entry covers one stage: the prompts I typed (word for word), what the agent
 
 ### 6. Backend, test first
 
-**Prompts (3):**
+**Main prompts:**
 
 1. > /tdd Backend: for each behavior on the list, write the test first, run it, and show what fails (red). Only then write minimum amount of code needed to make it pass (green). One behavior at a time.
 2. My answers to the agent's two questions: test seams "A + B + C", and a new branch `feat/backend`.
-3. > record everything
 
 **What happened:**
 
@@ -126,7 +121,7 @@ Each entry covers one stage: the prompts I typed (word for word), what the agent
 
 ### 7. Startup checks on the input files (B25, B26)
 
-**Prompts (3):**
+**Main prompts:**
 
 1. > /tdd Read CLAUDE.md, docs/TEST.md and docs/API.md first. The backend is done (B1–B24, server/).
    >
@@ -135,8 +130,6 @@ Each entry covers one stage: the prompts I typed (word for word), what the agent
    > For each behavior: write the test first, run it, show what fails (red), then write the minimum code to make it pass (green). One behavior at a time. If a test passes on the first run, break the code briefly to show it can fail, then restore it.
    >
    > When done: remove "Not built yet" from B25/B26 in docs/TEST.md, update the README if needed, and add an AI.md entry as CLAUDE.md says. Don't commit; give me commit messages as "git add <files>" plus a message to copy.
-2. > Leave as is
-3. > record it
 
 **What happened:**
 
@@ -156,7 +149,7 @@ Each entry covers one stage: the prompts I typed (word for word), what the agent
 
 ### 8. Frontend, test first (F1–F14)
 
-**Prompts (2):**
+**Main prompts:**
 
 1. > /tdd Frontend: user-centric testing (Testing Library): click on the cabin, form, confirmation, error, map after booking. Test first (red), then component. One behavior at a time.
 2. My answers to the agent's two questions: seam "`<App/>` + stubbed fetch", and fake the API with `vi.stubGlobal` on `fetch`.
@@ -186,12 +179,9 @@ Each entry covers one stage: the prompts I typed (word for word), what the agent
 
 ### 9. Single entrypoint: `./run.sh`
 
-**Prompts (2):**
+**Main prompts:**
 
-1. > Yes, do it here
-
-   (My answer to the agent's question at the end of stage 8: should Express serve the UI, and should `npm start` and `./run.sh` come next?)
-2. > record it
+None. The stage started from my yes to the agent's question at the end of stage 8: should Express serve the UI, and should `npm start` and `./run.sh` come next?
 
 **What happened:**
 
@@ -211,3 +201,36 @@ Each entry covers one stage: the prompts I typed (word for word), what the agent
 - Nothing committed yet: stages 8 and 9 are uncommitted on `feat/frontend`.
 
 **Steps:** 2 prompts, about 30 agent steps.
+
+### 10. Commits and pull request
+
+**Main prompts:**
+
+1. > give me commit messages as git add plus message
+2. > open a PR to main
+
+**What happened:**
+
+- The agent proposed three commits, each as a `git add` and a `git commit -F-` block, in the same style as the backend commits: `feat(web)` for the UI and its setup (F1–F14), `feat(server)` for serving the UI and `./run.sh` (B6, B27), and `docs` for the README, CLAUDE.md and this log. `package.json` went in the first commit, together with the new `build` and `start` scripts, to avoid `git add -p`.
+- I ran the commands myself. After each `git add`, the agent checked `git log` and `git status` to confirm the previous commit was in and only the right files were staged.
+- The agent's push failed: the SSH key is a hardware security key, which needs a touch. The agent did not push over HTTPS with the GitHub CLI token instead, since that would get around the key. It asked me to push and drafted the PR description meanwhile.
+- After my push, the agent checked that the branch on GitHub matched the local commit, then opened [PR #4](https://github.com/paprykdev/ResortMapCodeTest/pull/4) to `main` with `gh pr create`. The description has a summary, the booking flow, test counts per file, the browser check, and the merge risks.
+- The repository has no CI checks, so the local `npm test` run (59 passing) is the only check on the PR.
+
+**Open after this stage:**
+
+- No `docs/screenshot.png` yet.
+
+**Steps:** 4 prompts, about 15 agent steps.
+
+### 11. Screenshot
+
+**Main prompts:** none. The stage was short instructions only.
+
+**What happened:**
+
+- The agent checked the repository against the "Deliverables" section. The only one missing was the screenshot of the map view.
+- The agent started the app in the Claude desktop app's browser pane with `.claude/launch.json`. Port 3000 was taken, so it ran on 3002.
+- I took the screenshot and pasted it into the chat. The agent converted it from WebP to PNG with macOS `sips` and saved it as [docs/screenshot.png](screenshot.png). It also removed the screenshot `TODO` from the README, which already linked the image.
+
+**Steps:** 3 prompts, about 8 agent steps.

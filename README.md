@@ -6,8 +6,6 @@ The original task description is in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md)
 
 ![Map view](docs/screenshot.png)
 
-<!-- TODO: add docs/screenshot.png of the running map view. -->
-
 ## Requirements
 
 - Node.js 24 (LTS) with npm. Nothing else: the frontend and backend share one install.
