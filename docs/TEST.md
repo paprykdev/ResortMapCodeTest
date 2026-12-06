@@ -20,6 +20,10 @@ Every behavior below traces to one sentence in [INSTRUCTIONS.md](INSTRUCTIONS.md
 | B4 | Without `--bookings`, the server falls back to `./bookings.json`. | same as B3 |
 | B5 | The parser reads the provided `map.ascii` and `bookings.json` correctly: grid size, each tile type, and `{ room, guestName }` entries. | "Be sure to use the provided example map (`map.ascii`) and bookings (`bookings.json`) files as the required format for your input files." |
 | B6 | The single launch command passes `--map` and `--bookings` through to the backend. | "This starting command **must accept** the `--map <path>` and `--bookings <path>` arguments…" |
+| B25 | A map file with a character other than `W`, `p`, `#`, `c` or `.` stops the server at startup with a clear message. Not built yet. | "Be sure to use the provided example map (`map.ascii`) and bookings (`bookings.json`) files as the required format for your input files." |
+| B26 | A `bookings.json` that isn't valid JSON, or isn't a list of `{ room, guestName }` strings, stops the server at startup with a clear message. Not built yet. | same as B25 |
+
+B6 is tested for now by starting `server/main.ts` as a real process. Point the test at `./run.sh` once it exists.
 
 ### Map API
 

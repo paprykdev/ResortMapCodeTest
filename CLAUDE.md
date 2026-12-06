@@ -7,7 +7,7 @@ The task spec is [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) (the original task
 - Root holds only what must be there: `README.md`, `CLAUDE.md`, `.gitignore`, the default inputs `map.ascii` and `bookings.json` (read from the working directory), `assets/`, and the source code and entrypoint once they exist.
 - Every other document goes in `docs/`: `INSTRUCTIONS.md` (task), `TEST.md` (test plan), `API.md` (API contract: endpoints, request and response shapes, error codes; the code follows it), `AI.md` (AI workflow log), `screenshot.png`. Put new docs there too, and update links when moving a file.
 
-## Stack (decided, not yet installed)
+## Stack (decided; backend installed, frontend not yet)
 
 - **Runtime:** Node.js 24 LTS with npm. The server's `.ts` files run directly on Node (type stripping, no build step), so use only erasable TypeScript syntax: no `enum`, `namespace` or parameter properties.
 - **Language:** TypeScript everywhere. Types for the API shapes in docs/API.md are shared by the server and the UI.
@@ -20,7 +20,7 @@ The task spec is [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) (the original task
 
 ## Testing
 
-- [docs/TEST.md](docs/TEST.md) lists every behavior to test, by ID: B1–B24 for the backend, F1–F14 for the frontend. Each ID traces to one sentence in docs/INSTRUCTIONS.md.
+- [docs/TEST.md](docs/TEST.md) lists every behavior to test, by ID: B1–B26 for the backend, F1–F14 for the frontend. Each ID traces to one sentence in docs/INSTRUCTIONS.md.
 - Read it before writing or changing tests, and put the ID in each test name (for example `B13: rejects unknown room`).
 - When a new behavior is agreed, add it there with the next free ID. Don't renumber existing IDs.
 

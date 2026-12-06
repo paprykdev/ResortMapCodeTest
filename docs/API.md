@@ -2,7 +2,7 @@
 
 The REST API the frontend uses for all its data. There are two endpoints, no auth (knowing the room number and guest name is enough, B19), and JSON in and out. IDs like B12 refer to [TEST.md](TEST.md).
 
-Status: agreed, not yet implemented.
+Status: implemented in [server/app.ts](../server/app.ts) and tested by B7–B24 in `server/app.test.ts`.
 
 ## `GET /api/map`
 

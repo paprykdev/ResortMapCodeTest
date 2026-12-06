@@ -30,6 +30,13 @@ Use other map or bookings files:
 |---|---|---|
 | `--map <path>` | `map.ascii` in the working directory | ASCII resort map |
 | `--bookings <path>` | `bookings.json` in the working directory | Guests (room number and name) |
+| `--port <number>` | `3000` | Port to listen on (`0` picks a free one) |
+
+Until the frontend and `./run.sh` exist, the backend alone starts with:
+
+```bash
+node server/main.ts --map ./map.ascii --bookings ./bookings.json
+```
 
 Then open <!-- TODO: frontend URL --> in a browser.
 
@@ -47,8 +54,6 @@ Booking rules:
 - Bookings are kept in memory and reset when the server restarts.
 
 ## API
-
-<!-- TODO: endpoints are agreed but not built yet; confirm once implemented. -->
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -70,8 +75,10 @@ Full contract with examples: [docs/API.md](docs/API.md).
 ## Tests
 
 ```bash
-# TODO: one command that runs all backend and frontend tests
+npm test
 ```
+
+This runs every test with Vitest. So far that is the backend: `server/inputs.test.ts` (CLI options and input files), `server/app.test.ts` (the API through Supertest) and `server/main.test.ts` (starts the real server with `--map` and `--bookings`). Frontend tests will join the same command.
 
 Every test traces to a behavior in [docs/TEST.md](docs/TEST.md), and each behavior traces to one sentence in the task description.
 
@@ -86,13 +93,13 @@ Every test traces to a behavior in [docs/TEST.md](docs/TEST.md), and each behavi
 
 ## Libraries
 
-<!-- TODO: chosen but not installed yet; confirm versions once package.json exists. -->
+<!-- TODO: React, Vite and React Testing Library are chosen but not installed yet. -->
 
 - **TypeScript.** One language for the server and the UI, which share the API types.
-- **Express 5.** Small and widely known; two endpoints need nothing more. It also serves the built frontend, so one process and one port run the whole app.
+- **Express 5** (5.3). Small and widely known; two endpoints need nothing more. It also serves the built frontend, so one process and one port run the whole app.
 - **React 19 + Vite.** The map is re-drawn from the API response after each booking; React keeps that simple, and Vite builds it with almost no config.
-- **Vitest.** One test runner for backend and frontend.
-- **Supertest.** Calls the Express app in tests without opening a real port.
+- **Vitest** (5.1). One test runner for backend and frontend.
+- **Supertest** (7.3). Calls the Express app in tests without opening a real port.
 - **React Testing Library + jsdom.** Tests the UI the way a guest uses it: click a cabana, fill in the form, read the message.
 
 CLI options are parsed with Node's built-in `util.parseArgs`, so no extra library is needed.
