@@ -1,5 +1,6 @@
 import request from "supertest";
 import { describe, expect, it } from "vitest";
+import { fileURLToPath } from "node:url";
 import { createApp } from "./app.ts";
 
 const map = ["#W.", "pWc", "W##"];
@@ -171,5 +172,21 @@ describe("POST /api/bookings", () => {
     await book(app, { cabanaId: "0-0", room: "101", guestName: "Alice Smith" });
     const res = await book(app, { cabanaId: "0-1", room: "101", guestName: "Alice Smith" });
     expect(res.status).toBe(201);
+  });
+});
+
+describe("frontend", () => {
+  const webDir = fileURLToPath(new URL("./fixtures/web", import.meta.url));
+
+  it("B27: serves the built frontend at / next to the API", async () => {
+    const app = createApp({ map, guests, webDir });
+
+    const page = await request(app).get("/");
+    expect(page.status).toBe(200);
+    expect(page.type).toBe("text/html");
+    expect(page.text).toContain("<title>Fixture UI</title>");
+
+    const api = await request(app).get("/api/map");
+    expect(api.body.rows).toEqual(map);
   });
 });
