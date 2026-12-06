@@ -32,6 +32,8 @@ Use other map or bookings files:
 | `--bookings <path>` | `bookings.json` in the working directory | Guests (room number and name) |
 | `--port <number>` | `3000` | Port to listen on (`0` picks a free one) |
 
+Both files are checked at startup. A map character other than `W p # c .`, or a `bookings.json` that isn't a list of `{ "room": string, "guestName": string }`, stops the server with a message naming the file and the problem, for example `map.ascii: unknown map character "X" at row 2, column 3`.
+
 Until the frontend and `./run.sh` exist, the backend alone starts with:
 
 ```bash

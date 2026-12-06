@@ -122,3 +122,33 @@ Each entry covers one stage: the prompts I typed (word for word), what the agent
 - B6 should run `./run.sh` once the frontend and the wrapper exist.
 
 **Steps:** 3 prompts, about 55 agent steps.
+
+### 7. Startup checks on the input files (B25, B26)
+
+**Prompts (3):**
+
+1. > /tdd Read CLAUDE.md, docs/TEST.md and docs/API.md first. The backend is done (B1–B24, server/).
+   >
+   > Build B25 and B26 from docs/TEST.md: a bad map character or a malformed bookings.json stops the server at startup with a clear message. Test them at the existing parseCliArgs + loadInputs seam in server/inputs.test.ts.
+   >
+   > For each behavior: write the test first, run it, show what fails (red), then write the minimum code to make it pass (green). One behavior at a time. If a test passes on the first run, break the code briefly to show it can fail, then restore it.
+   >
+   > When done: remove "Not built yet" from B25/B26 in docs/TEST.md, update the README if needed, and add an AI.md entry as CLAUDE.md says. Don't commit; give me commit messages as "git add <files>" plus a message to copy.
+2. > Leave as is
+3. > record it
+
+**What happened:**
+
+- The seam was set in the prompt (`parseCliArgs` + `loadInputs`), so no seam question this time. Each case got its own fixture in `server/fixtures/`.
+- Four red → green cycles, each failing on the first run, so none needed the break-and-restore step:
+  - **B25, unknown map character:** `loadInputs` accepted an `X`. Now it throws `<file>: unknown map character "X" at row 2, column 3`.
+  - **B26, not valid JSON:** it already threw, but with the bare `JSON.parse` message and no file name. Now it throws `<file>: not valid JSON (<parser message>)`.
+  - **B26, wrong entry shape:** a numeric `room` was accepted. Now it throws `<file>: entry 1 must be { "room": string, "guestName": string }`.
+  - **B26, not a list:** a JSON object failed with `guests.forEach is not a function`. Now it throws `<file>: must be a list of bookings`.
+- Decision: the `try` covers only `JSON.parse`, not the file read, so a missing file still shows Node's own "no such file" error instead of being called invalid JSON.
+- Messages name the file and say what is wrong, but `server/main.ts` doesn't catch the error, so Node prints a stack trace around the message. The agent asked whether `main.ts` should print only the message and exit with code 1; I chose to leave it as is.
+- Result: 43 passing tests and a clean `tsc`. B25 and B26 are marked as built in [docs/TEST.md](TEST.md), and the README's Run section says how bad input files are reported.
+
+**Decided:** a bad input file stops the server with Node's default output (the message plus a stack trace). No extra error handling in `server/main.ts`.
+
+**Steps:** 3 prompts, about 22 agent steps.
