@@ -32,7 +32,7 @@ The task spec is [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) (the original task
 ## AI workflow log (required by docs/INSTRUCTIONS.md)
 
 After every feature, before calling it done, add an entry to [docs/AI.md](docs/AI.md) in the same shape as the ones already there:
-- the user's prompts for that feature, word for word;
+- the user's main prompts for that feature, word for word. Leave out short steering messages such as "whats next" or "do it"; still count them in the prompt total;
 - what the agent did and any decisions made;
 - the number of prompts and roughly how many agent steps (tool calls) it took.
 
