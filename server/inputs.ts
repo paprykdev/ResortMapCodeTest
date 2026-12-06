@@ -18,6 +18,27 @@ export function parseCliArgs(argv: string[]): CliOptions {
 
 export function loadInputs(paths: { mapPath: string; bookingsPath: string }) {
   const map = readFileSync(paths.mapPath, "utf8").split("\n").filter((row) => row !== "");
-  const guests: Guest[] = JSON.parse(readFileSync(paths.bookingsPath, "utf8"));
+  map.forEach((row, r) => {
+    [...row].forEach((char, c) => {
+      if (!"Wp#c.".includes(char)) {
+        throw new Error(`${paths.mapPath}: unknown map character "${char}" at row ${r + 1}, column ${c + 1}`);
+      }
+    });
+  });
+  const bookingsText = readFileSync(paths.bookingsPath, "utf8");
+  let guests: Guest[];
+  try {
+    guests = JSON.parse(bookingsText);
+  } catch (error) {
+    throw new Error(`${paths.bookingsPath}: not valid JSON (${(error as Error).message})`);
+  }
+  if (!Array.isArray(guests)) {
+    throw new Error(`${paths.bookingsPath}: must be a list of bookings`);
+  }
+  guests.forEach((guest, i) => {
+    if (typeof guest?.room !== "string" || typeof guest?.guestName !== "string") {
+      throw new Error(`${paths.bookingsPath}: entry ${i + 1} must be { "room": string, "guestName": string }`);
+    }
+  });
   return { map, guests };
 }

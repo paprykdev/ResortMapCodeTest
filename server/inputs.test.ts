@@ -34,4 +34,26 @@ describe("startup and input files", () => {
     expect(guests).toHaveLength(100);
     expect(guests).toContainEqual({ room: "520", guestName: "Wade Marshall" });
   });
+
+  it("B25: a map character other than W, p, #, c or . stops startup with a clear message", () => {
+    const options = parseCliArgs(["--map", fixture("bad-char-map.ascii")]);
+    expect(() => loadInputs(options)).toThrow(/bad-char-map\.ascii: unknown map character "X" at row 2, column 3/);
+  });
+
+  it("B26: a bookings file that isn't valid JSON stops startup with a clear message", () => {
+    const options = parseCliArgs(["--bookings", fixture("broken-bookings.json")]);
+    expect(() => loadInputs(options)).toThrow(/broken-bookings\.json: not valid JSON/);
+  });
+
+  it("B26: a bookings file that isn't a list of { room, guestName } strings stops startup with a clear message", () => {
+    const options = parseCliArgs(["--bookings", fixture("wrong-shape-bookings.json")]);
+    expect(() => loadInputs(options)).toThrow(
+      /wrong-shape-bookings\.json: entry 1 must be \{ "room": string, "guestName": string \}/,
+    );
+  });
+
+  it("B26: a bookings file that isn't a list stops startup with a clear message", () => {
+    const options = parseCliArgs(["--bookings", fixture("not-a-list-bookings.json")]);
+    expect(() => loadInputs(options)).toThrow(/not-a-list-bookings\.json: must be a list of bookings/);
+  });
 });
