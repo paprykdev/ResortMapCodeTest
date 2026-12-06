@@ -7,6 +7,17 @@ The task spec is [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md) (the original task
 - Root holds only what must be there: `README.md`, `CLAUDE.md`, `.gitignore`, the default inputs `map.ascii` and `bookings.json` (read from the working directory), `assets/`, and the source code and entrypoint once they exist.
 - Every other document goes in `docs/`: `INSTRUCTIONS.md` (task), `TEST.md` (test plan), `API.md` (API contract: endpoints, request and response shapes, error codes; the code follows it), `AI.md` (AI workflow log), `screenshot.png`. Put new docs there too, and update links when moving a file.
 
+## Stack (decided, not yet installed)
+
+- **Runtime:** Node.js 24 LTS with npm. The server's `.ts` files run directly on Node (type stripping, no build step), so use only erasable TypeScript syntax: no `enum`, `namespace` or parameter properties.
+- **Language:** TypeScript everywhere. Types for the API shapes in docs/API.md are shared by the server and the UI.
+- **Backend:** Express 5. CLI options (`--map`, `--bookings`) are parsed with Node's built-in `util.parseArgs`.
+- **Frontend:** React 19 + Vite, plain CSS. The map is a CSS grid of `assets/` tiles. No router, no state library.
+- **Tests:** Vitest for everything; Supertest for the API; React Testing Library + jsdom for the UI. One `npm test` runs all of them.
+- **One process:** Express serves `/api/*` and the built frontend on the same port, so there is no CORS and no second server.
+- **One `package.json` at the root.** Code goes in `server/` and `web/`, with each test file next to the code it tests.
+- **Entrypoint:** `./run.sh [--map <path>] [--bookings <path>]` installs dependencies if needed, then runs `npm start -- "$@"` (build the frontend, start the server). The wrapper exists because `npm start` needs `--` before the options.
+
 ## Testing
 
 - [docs/TEST.md](docs/TEST.md) lists every behavior to test, by ID: B1–B24 for the backend, F1–F14 for the frontend. Each ID traces to one sentence in docs/INSTRUCTIONS.md.

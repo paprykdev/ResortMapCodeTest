@@ -10,7 +10,7 @@ The original task description is in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md)
 
 ## Requirements
 
-<!-- TODO: list runtimes and versions once the stack is chosen (e.g. Node.js 22, .NET 9). -->
+- Node.js 24 (LTS) with npm. Nothing else: the frontend and backend share one install.
 
 ## Run
 
@@ -86,7 +86,16 @@ Every test traces to a behavior in [docs/TEST.md](docs/TEST.md), and each behavi
 
 ## Libraries
 
-<!-- TODO: list frameworks and libraries with one line each on why. -->
+<!-- TODO: chosen but not installed yet; confirm versions once package.json exists. -->
+
+- **TypeScript.** One language for the server and the UI, which share the API types.
+- **Express 5.** Small and widely known; two endpoints need nothing more. It also serves the built frontend, so one process and one port run the whole app.
+- **React 19 + Vite.** The map is re-drawn from the API response after each booking; React keeps that simple, and Vite builds it with almost no config.
+- **Vitest.** One test runner for backend and frontend.
+- **Supertest.** Calls the Express app in tests without opening a real port.
+- **React Testing Library + jsdom.** Tests the UI the way a guest uses it: click a cabana, fill in the form, read the message.
+
+CLI options are parsed with Node's built-in `util.parseArgs`, so no extra library is needed.
 
 ## AI-assisted workflow
 
