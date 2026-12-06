@@ -6,7 +6,7 @@
 - **Model:** Claude Opus 5.5 (`claude-opus-5-5`).
 - **Project context:** [CLAUDE.md](../CLAUDE.md) is loaded into every session. It points to the test plan in [docs/TEST.md](TEST.md), records rules decided along the way, and asks the agent to update this file after every feature.
 - **Browser check:** the Claude desktop app's built-in browser pane, started from `.claude/launch.json`, to try the running app.
-- **Skills:** `/tdd`, a personal Claude Code skill for test-first work: tests at agreed seams only, red before green, one behavior per cycle.
+- **Skills:** `/tdd`, Matt Pocock's Claude Code skill for test-first work, installed in my user skills: tests at agreed seams only, red before green, one behavior per cycle.
 - **Approach:** plan first, code later. The agent first turns the task README (now `INSTRUCTIONS.md`) into a list of behaviors to test, I settle the open questions, and only then does implementation start.
 
 ## Log
@@ -102,7 +102,7 @@ Each entry covers one stage: the main prompts I typed (word for word; short stee
 
 **What happened:**
 
-- `/tdd` is a personal Claude Code skill: red before green, one behavior per cycle, tests only at seams agreed up front.
+- `/tdd` is Matt Pocock's Claude Code skill: red before green, one behavior per cycle, tests only at seams agreed up front.
 - Before writing any test, the agent proposed three seams and I accepted all three: (A) the HTTP API through Supertest on `createApp({ map, guests })` for B7–B24, (B) `parseCliArgs` + `loadInputs` for B1–B5, (C) one test that starts `node server/main.ts --map … --bookings … --port 0` as a real process for B6.
 - Setup: root `package.json` (`"type": "module"`, `npm test` runs `vitest run`), Express 5, Vitest, Supertest, TypeScript, and a `tsconfig.json` with `erasableSyntaxOnly` so the `.ts` files run directly on Node 24.
 - Each behavior went red, then green with the least code. Some behaviors were already met by earlier code and passed on the first run (B5, B9, B18, B19, B23, B24). For each of those the agent briefly broke the code, showed the test going red, and restored it. Example: moving the bookings set to module scope makes B18 fail.
