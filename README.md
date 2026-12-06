@@ -1,0 +1,81 @@
+# Resort Map — Cabana Booking
+
+An interactive resort map where guests see which poolside cabanas are free and book one with their room number and name. A REST API serves the map and handles bookings; the frontend draws the map from the API's data.
+
+The original task description is in [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md).
+
+![Map view](docs/screenshot.png)
+
+<!-- TODO: add docs/screenshot.png of the running map view. -->
+
+## Requirements
+
+<!-- TODO: list runtimes and versions once the stack is chosen (e.g. Node.js 22, .NET 9). -->
+
+## Run
+
+One command starts both the backend and the frontend:
+
+```bash
+# TODO: single command, e.g. ./run.sh
+```
+
+Use other map or bookings files:
+
+```bash
+# TODO: e.g. ./run.sh --map ./map.ascii --bookings ./bookings.json
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--map <path>` | `map.ascii` in the working directory | ASCII resort map |
+| `--bookings <path>` | `bookings.json` in the working directory | Guests (room number and name) |
+
+Then open <!-- TODO: frontend URL --> in a browser.
+
+## Use
+
+1. The map shows the resort: cabanas, pool, paths, chalets and empty space.
+2. Click a cabana:
+   - **Available:** enter your room number and name, then book. You get a confirmation and the map shows the cabana as booked.
+   - **Booked:** you see that it isn't available.
+3. If the room number and name don't match a current guest, a short error message explains why.
+
+Booking rules:
+- Name matching ignores case and spaces around the name or room number.
+- Each guest can book one cabana.
+- Bookings are kept in memory and reset when the server restarts.
+
+## API
+
+<!-- TODO: list the endpoints once built, e.g.
+| Method | Path | Purpose |
+|---|---|---|
+| GET | /api/map | Map grid and cabana availability |
+| POST | /api/bookings | Book a cabana |
+-->
+
+## Tests
+
+```bash
+# TODO: one command that runs all backend and frontend tests
+```
+
+Every test traces to a behavior in [docs/TEST.md](docs/TEST.md), and each behavior traces to one sentence in the task description.
+
+## Design decisions and trade-offs
+
+<!-- TODO: one short paragraph once the build is done: why the API and UI are shaped as they are, and what was kept simple or skipped. Decided so far: -->
+
+- **Plain in-memory state.** No database: bookings live in server memory, as the task allows.
+- **No auth.** Room number plus guest name is the only check, as the task allows.
+- **One booking per guest.** Keeps the rules simple and stops one guest from taking every cabana.
+- **Forgiving name matching.** Case and surrounding spaces are ignored, so "alice smith" books for Alice Smith.
+
+## Libraries
+
+<!-- TODO: list frameworks and libraries with one line each on why. -->
+
+## AI-assisted workflow
+
+How AI tools were used, with the key prompts, is in [docs/AI.md](docs/AI.md).

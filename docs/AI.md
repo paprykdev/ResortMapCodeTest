@@ -1,0 +1,63 @@
+# AI-assisted workflow
+
+## Tools and setup
+
+- **Agent:** Claude Code, in the Claude desktop app (Code tab).
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`).
+- **Project context:** [CLAUDE.md](../CLAUDE.md) is loaded into every session. It points to the test plan in [docs/TEST.md](TEST.md), records rules decided along the way, and asks the agent to update this file after every feature.
+- **Approach:** plan first, code later. The agent first turns the task README (now `INSTRUCTIONS.md`) into a list of behaviors to test, I settle the open questions, and only then does implementation start.
+
+## Log
+
+Each entry covers one stage: the prompts I typed (word for word), what the agent did, and how many prompts and agent steps (tool calls) it took.
+
+### 1. Test plan from the README
+
+**Prompts (4):**
+
+1. > Based on README.md list the behaviors to be tested (backend and frontend), with each one referencing to one sentence from README. Don't write any code yet.
+2. > yes ignore cases, this supposed to be simple app, so one booking per guest, yes
+3. > save this tests into docs/TEST.md and save reference to CLAUDE for other sessions
+4. > based on README document my prompts in AI.md and save to CLAUDE that it should be done after every feat
+
+**What happened:**
+
+- The agent read `README.md`, `map.ascii`, `bookings.json` and the `assets/` list, then proposed 31 behaviors, each tied to one README sentence. It ended with three open questions: should name matching ignore case, may a guest book more than one cabana, and should path tiles be oriented by their neighbors.
+- My answers became project rules: names match ignoring case and spaces, one booking per guest, path tiles oriented by neighbors. That added seven behaviors (38 in total).
+- The agent wrote [docs/TEST.md](TEST.md) with stable IDs (B1–B24 backend, F1–F14 frontend) and created [CLAUDE.md](../CLAUDE.md) so later sessions pick up the plan and the rules.
+- The agent wrote this file and added the "update AI.md after every feature" rule to CLAUDE.md.
+
+**Steps:** 4 prompts, about 10 agent steps. No code written yet.
+
+### 2. Repository setup and README
+
+**Prompts (3):**
+
+1. > i'll init it on my own
+2. > make .gitignore
+3. > move README.md into INSTRUCIONS.md and create README according to INSTRUCTIONS
+
+**What happened:**
+
+- I'm setting up git myself; the agent created a `.gitignore` covering macOS, editors, Node/TypeScript, .NET, `.env` files and Claude Code local settings.
+- The task README was renamed to `INSTRUCTIONS.md`, and links in CLAUDE.md, docs/TEST.md and this file now point to it.
+- The agent wrote a new [README.md](../README.md) following the "Deliverables" section: how to run (with `--map` and `--bookings`), how to use, API, tests, design decisions, libraries, and a link here. Parts that depend on the unchosen stack are marked `TODO` instead of guessed.
+- CLAUDE.md now tells every session to fill in the README's `TODO` parts after each feature.
+
+**Steps:** 3 prompts, about 8 agent steps. No code written yet.
+
+### 3. Tidy up the file layout
+
+**Prompts (2):**
+
+1. > let's keep it organized what we can move goes to DOCS and rename references
+2. > in readme u didn't changed path
+
+**What happened:**
+
+- `INSTRUCTIONS.md` and `AI.md` moved into `docs/`, next to `TEST.md`. The future screenshot path is now `docs/screenshot.png`.
+- `README.md` and `CLAUDE.md` stayed at the root: reviewers look for the README there, and Claude Code only loads CLAUDE.md from the root. `map.ascii` and `bookings.json` stayed too, because the defaults read them from the working directory.
+- All links in README.md, CLAUDE.md, docs/AI.md and docs/TEST.md were updated and checked. After my follow-up, the visible link text also shows the full `docs/...` path, not just the file name.
+- CLAUDE.md got a "Layout" section: only required files at the root, all other docs in `docs/`.
+
+**Steps:** 2 prompts, about 8 agent steps. No code written yet.
